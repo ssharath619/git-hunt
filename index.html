@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vanguard Detail — Superhuman Protection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root{
+    --ink:#0B1220;
+    --panel:#121C30;
+    --panel-2:#182640;
+    --ivory:#F1EDE4;
+    --dim:#93A0B4;
+    --ember:#E0A458;
+    --signal:#C1443C;
+    --steel:#3D5A80;
+    --line:rgba(241,237,228,0.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:var(--ink);color:var(--ivory);
+    font-family:'Work Sans', sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{
+    font-family:'Oswald', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.01em;
+    font-weight:600;
+  }
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+  :focus-visible{outline:2px solid var(--ember);outline-offset:2px;}
+
+  header{
+    position:sticky;top:0;z-index:40;
+    background:rgba(11,18,32,0.9);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .header-inner{max-width:1180px;margin:0 auto;padding:20px 32px;display:flex;align-items:center;justify-content:space-between;}
+  .logo{display:flex;align-items:center;gap:10px;font-family:'Oswald',sans-serif;font-size:19px;font-weight:700;letter-spacing:0.04em;}
+  .logo-mark{width:28px;height:28px;}
+  nav.main-nav{display:flex;gap:32px;}
+  nav.main-nav a{font-size:13.5px;letter-spacing:0.06em;text-transform:uppercase;color:var(--dim);transition:color .15s ease;}
+  nav.main-nav a:hover{color:var(--ivory);}
+
+  .hero{padding:90px 32px 60px;position:relative;overflow:hidden;}
+  .hero-inner{
+    max-width:1180px;margin:0 auto;position:relative;
+    display:grid;grid-template-columns:1.1fr 0.9fr;gap:40px;align-items:center;
+  }
+  .hero-eyebrow{font-size:13px;letter-spacing:0.14em;color:var(--ember);text-transform:uppercase;margin-bottom:18px;}
+  .hero h1{font-size:clamp(34px,5vw,54px);line-height:1.06;}
+  .hero p{margin:20px 0 0;max-width:48ch;color:var(--dim);font-size:16px;}
+  .hero-cta{margin-top:32px;display:flex;gap:14px;flex-wrap:wrap;}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;padding:15px 28px;
+    font-family:'Oswald',sans-serif;font-size:13.5px;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;
+    transition:transform .15s ease, background .15s ease, border-color .15s ease;
+  }
+  .btn-primary{background:var(--ember);color:var(--ink);}
+  .btn-primary:hover{background:#eab97a;}
+  .btn-ghost{border:1px solid var(--line);color:var(--ivory);}
+  .btn-ghost:hover{border-color:var(--ivory);}
+  .hero-canvas-wrap{position:relative;height:380px;}
+  #heroCanvas{width:100%;height:100%;display:block;}
+
+  .stat-strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel);}
+  .stat-strip-inner{max-width:1180px;margin:0 auto;padding:34px 32px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center;}
+  .stat-strip h3{font-size:29px;color:var(--ember);}
+  .stat-strip p{font-size:12.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--dim);margin-top:6px;}
+
+  .roster{padding:88px 32px 40px;}
+  .roster-head{text-align:center;max-width:640px;margin:0 auto 48px;}
+  .roster-head h2{font-size:32px;}
+  .roster-head p{color:var(--dim);margin-top:14px;font-size:15px;}
+  .roster-hint{
+    max-width:640px;margin:16px auto 32px;padding:12px 18px;border:1px dashed var(--line);
+    font-size:12.5px;color:var(--dim);text-align:center;
+  }
+  .roster-hint code{color:var(--ember);}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;max-width:1180px;margin:0 auto;}
+  .card-frame{perspective:900px;}
+  .card{
+    background:var(--panel);border:1px solid var(--line);
+    display:flex;flex-direction:column;overflow:hidden;
+    transition:border-color .18s ease, transform .12s ease, box-shadow .12s ease;
+    position:relative;transform-style:preserve-3d;will-change:transform;
+  }
+  .card.selected{border-color:var(--ember);}
+  .card-art{
+    aspect-ratio:4/5;position:relative;overflow:hidden;
+    background:var(--panel-2);
+  }
+  .card-art img{
+    width:100%;height:100%;object-fit:cover;object-position:top center;
+    transform:translateZ(20px);
+  }
+  .card-art-fallback{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:10px;
+  }
+  .card-art-fallback .file-hint{
+    font-size:11px;color:var(--dim);letter-spacing:0.03em;
+    border:1px dashed var(--line);padding:4px 10px;
+  }
+  .card-rate{
+    position:absolute;top:14px;right:14px;background:rgba(11,18,32,0.75);
+    padding:5px 11px;font-size:12.5px;font-weight:600;border:1px solid var(--line);
+    transform:translateZ(30px);
+  }
+  .card-body{padding:20px 22px 24px;display:flex;flex-direction:column;gap:12px;flex:1;transform:translateZ(10px);}
+  .card-name{font-size:19px;letter-spacing:0.02em;}
+  .card-tag{font-size:12.5px;color:var(--ember);text-transform:uppercase;letter-spacing:0.06em;}
+  .card-desc{font-size:13.5px;color:var(--dim);flex:1;}
+  .stat-bars{display:flex;flex-direction:column;gap:6px;margin-top:2px;}
+  .stat-bar-row{display:flex;align-items:center;gap:10px;}
+  .stat-bar-label{font-size:11px;color:var(--dim);width:64px;flex-shrink:0;letter-spacing:0.03em;}
+  .stat-bar-track{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden;}
+  .stat-bar-fill{height:100%;background:var(--steel);}
+  .add-detail-btn{
+    margin-top:8px;width:100%;padding:11px;border:1px solid var(--ember);color:var(--ember);
+    font-family:'Oswald',sans-serif;font-size:12.5px;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;
+    transition:all .15s ease;
+  }
+  .add-detail-btn:hover{background:rgba(224,164,88,0.1);}
+  .add-detail-btn.active{background:var(--ember);color:var(--ink);}
+
+  .summary-bar{
+    position:fixed;bottom:0;left:0;right:0;z-index:45;
+    background:var(--panel-2);border-top:1px solid var(--line);
+    padding:16px 32px;transform:translateY(100%);transition:transform .25s ease;
+  }
+  .summary-bar.show{transform:translateY(0);}
+  .summary-bar-inner{max-width:1180px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;}
+  .summary-text{font-size:14px;}
+  .summary-text strong{color:var(--ember);}
+
+  .how{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:70px;}
+  .how-inner{max-width:1180px;margin:0 auto;padding:64px 32px;display:grid;grid-template-columns:repeat(3,1fr);gap:36px;}
+  .how-item{display:flex;gap:16px;}
+  .how-num{font-family:'Oswald',sans-serif;font-size:26px;color:var(--ember);flex-shrink:0;width:36px;}
+  .how-item h3{font-size:15.5px;margin-bottom:6px;letter-spacing:0.02em;}
+  .how-item p{font-size:13.5px;color:var(--dim);}
+
+  footer{padding:44px 32px;}
+  .footer-inner{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--dim);border-top:1px solid var(--line);padding-top:26px;}
+
+  .overlay{position:fixed;inset:0;background:rgba(11,18,32,0.6);opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:50;}
+  .overlay.open{opacity:1;pointer-events:auto;}
+  .drawer{
+    position:fixed;top:0;right:0;height:100%;width:440px;max-width:92vw;
+    background:var(--panel);z-index:51;border-left:1px solid var(--line);
+    transform:translateX(100%);transition:transform .3s ease;
+    display:flex;flex-direction:column;
+  }
+  .drawer.open{transform:translateX(0);}
+  .drawer-head{display:flex;justify-content:space-between;align-items:center;padding:22px 24px;border-bottom:1px solid var(--line);}
+  .drawer-head h3{font-size:17px;}
+  .icon-btn{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:background .15s ease;}
+  .icon-btn:hover{background:var(--panel-2);}
+  .drawer-body{flex:1;overflow-y:auto;padding:16px 24px;}
+  .detail-row{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center;}
+  .detail-thumb{width:48px;height:48px;flex-shrink:0;overflow:hidden;background:var(--panel-2);}
+  .detail-thumb img{width:100%;height:100%;object-fit:cover;}
+  .detail-thumb .fallback-mini{width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
+  .detail-row-body{flex:1;}
+  .detail-row-body h4{font-size:14px;}
+  .detail-row-body span{font-size:12px;color:var(--dim);}
+  .remove{font-size:12px;color:var(--dim);text-decoration:underline;}
+  .remove:hover{color:var(--signal);}
+  .drawer-empty{padding:60px 10px;text-align:center;color:var(--dim);font-size:14px;}
+  .form-field{margin-top:14px;}
+  .form-field label{display:block;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;}
+  .form-field input,.form-field select{
+    width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--ivory);
+    padding:11px 12px;font-size:14px;font-family:inherit;
+  }
+  .drawer-foot{padding:20px 24px 26px;border-top:1px solid var(--line);}
+  .subtotal-row{display:flex;justify-content:space-between;font-size:15px;margin-bottom:16px;}
+  .subtotal-row strong{color:var(--ember);font-size:18px;}
+  .drawer-note{font-size:11.5px;color:var(--dim);margin-top:12px;text-align:center;}
+  .success-panel{padding:50px 20px;text-align:center;}
+  .success-panel .check{width:52px;height:52px;border-radius:50%;background:var(--steel);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;}
+  .success-panel h3{font-size:19px;margin-bottom:8px;}
+  .success-panel p{font-size:13.5px;color:var(--dim);margin-bottom:24px;}
+
+  @media (max-width:900px){
+    nav.main-nav{display:none;}
+    .hero-inner{grid-template-columns:1fr;}
+    .hero-canvas-wrap{height:260px;order:-1;}
+    .stat-strip-inner{grid-template-columns:repeat(2,1fr);}
+    .grid{grid-template-columns:repeat(2,1fr);}
+    .how-inner{grid-template-columns:1fr;}
+  }
+  @media (max-width:560px){
+    .hero,.roster,footer{padding-left:20px;padding-right:20px;}
+    .header-inner{padding:16px 20px;}
+    .grid{grid-template-columns:1fr;}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="#" class="logo">
+      <svg class="logo-mark" viewBox="0 0 28 28" fill="none">
+        <path d="M14 2 L25 8 V16 C25 22 20 25.5 14 26 C8 25.5 3 22 3 16 V8 L14 2Z" fill="#E0A458"/>
+        <path d="M14 8 L16.2 12.6 L21 13.3 L17.5 16.6 L18.4 21.4 L14 19.1 L9.6 21.4 L10.5 16.6 L7 13.3 L11.8 12.6 Z" fill="#0B1220"/>
+      </svg>
+      Vanguard Detail
+    </a>
+    <nav class="main-nav">
+      <a href="#roster">Roster</a>
+      <a href="#how">How it works</a>
+      <a href="#" id="reviewLink">Your Detail</a>
+    </nav>
+    <button class="btn btn-primary" onclick="openDrawer()">Assemble Team</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-eyebrow">Unofficial fan concept — a bit of fun, not a real service</div>
+      <h1>Protection built for the impossible</h1>
+      <p>Hand-pick a detail from Earth's most capable specialists. Every member is fully insured against fire, cold, gamma radiation, and moderately annoyed gods.</p>
+      <div class="hero-cta">
+        <a href="#roster" class="btn btn-primary">View the roster</a>
+        <a href="#how" class="btn btn-ghost">How booking works</a>
+      </div>
+    </div>
+    <div class="hero-canvas-wrap"><canvas id="heroCanvas"></canvas></div>
+  </div>
+</section>
+
+<section class="stat-strip">
+  <div class="stat-strip-inner">
+    <div><h3>10</h3><p>Specialists on call</p></div>
+    <div><h3>0</h3><p>Breaches on record</p></div>
+    <div><h3>7 min</h3><p>Average response</p></div>
+    <div><h3>3</h3><p>Realms covered</p></div>
+  </div>
+</section>
+
+<section class="roster" id="roster">
+  <div class="roster-head">
+    <div class="hero-eyebrow">The roster</div>
+    <h2>Choose your detail</h2>
+    <p>Add specialists to build a custom team. Every profile shows their working style so you know exactly who's watching your back.</p>
+  </div>
+  <div class="roster-hint">
+    Photo slots are empty right now. Drop a PNG with the matching filename (e.g. <code>captain.png</code>) into the same folder as this file and reload — it'll appear automatically.
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="how" id="how">
+  <div class="how-inner">
+    <div class="how-item">
+      <span class="how-num">01</span>
+      <div><h3>Build your detail</h3><p>Select one or more specialists based on the threat profile — stealth, firepower, or crowd control.</p></div>
+    </div>
+    <div class="how-item">
+      <span class="how-num">02</span>
+      <div><h3>Set the job</h3><p>Tell us the location, date, and how long you need coverage for.</p></div>
+    </div>
+    <div class="how-item">
+      <span class="how-num">03</span>
+      <div><h3>Get confirmed</h3><p>You'll get a case number and a confirmed detail — no surprises, no billing until it's real.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <span>© 2026 Vanguard Detail — a fictional fan concept for demo purposes.</span>
+    <span>Not affiliated with or endorsed by Marvel or Disney. Nothing here is a real booking.</span>
+  </div>
+</footer>
+
+<div class="summary-bar" id="summaryBar">
+  <div class="summary-bar-inner">
+    <span class="summary-text"><strong id="summaryCount">0</strong> specialists selected · <span id="summaryRate">$0</span>/hr</span>
+    <button class="btn btn-primary" onclick="openDrawer()">Review Detail</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Your protection detail">
+  <div class="drawer-head">
+    <h3>Your Detail</h3>
+    <button class="icon-btn" onclick="closeDrawer()" aria-label="Close">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F1EDE4" stroke-width="2"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+    </button>
+  </div>
+  <div id="drawerBody" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+    <div class="drawer-body" id="drawerItems"></div>
+    <div class="drawer-foot" id="drawerFoot"></div>
+  </div>
+</aside>
+
+<script>
+const ROSTER = [
+  { id:'ironman',  name:'Iron Man',        photo:'ironman.png',  tag:'Aerial & tech support', desc:'Powered-suit escort with full air cover and real-time threat scanning.', rate:420, stats:{Combat:80,Stealth:40,Reach:95}, icon:'reactor', color:'#C1443C' },
+  { id:'captain',  name:'Captain America', photo:'captain.png',  tag:'Frontline defense',     desc:'Tactical lead. Takes point on entry and exit, trained for crowd extraction.', rate:300, stats:{Combat:85,Stealth:55,Reach:60}, icon:'star', color:'#3D5A80' },
+  { id:'thor',     name:'Thor',            photo:'thor.png',     tag:'Overwhelming force',    desc:'Reserved for high-severity threats. Deploys only when asked directly.', rate:900, stats:{Combat:99,Stealth:20,Reach:70}, icon:'bolt', color:'#E0A458' },
+  { id:'widow',    name:'Black Widow',     photo:'widow.png',    tag:'Covert protection',     desc:'Close-quarters specialist, blends into any room, reads a threat before it moves.', rate:380, stats:{Combat:75,Stealth:98,Reach:40}, icon:'hourglass', color:'#93A0B4' },
+  { id:'hawkeye',  name:'Hawkeye',         photo:'hawkeye.png',  tag:'Long-range coverage',   desc:'Rooftop and perimeter watch. Never in the room, always on the room.', rate:260, stats:{Combat:65,Stealth:80,Reach:99}, icon:'target', color:'#3D5A80' },
+  { id:'hulk',     name:'Hulk',            photo:'hulk.png',     tag:'Maximum force response', desc:'Last-resort deterrent. His presence alone ends most situations early.', rate:1200, stats:{Combat:100,Stealth:5,Reach:50}, icon:'fist', color:'#4C6B3A' },
+  { id:'panther',  name:'Black Panther',   photo:'panther.png',  tag:'Stealth & agility',     desc:'Silent close protection, trained to move a principal without being seen.', rate:410, stats:{Combat:88,Stealth:92,Reach:45}, icon:'claw', color:'#7A6C5D' },
+  { id:'strange',  name:'Doctor Strange',  photo:'strange.png',  tag:'Contingency planning',  desc:'Handles the scenarios nobody else can. Booked only for unusual risk.', rate:750, stats:{Combat:60,Stealth:65,Reach:90}, icon:'spiral', color:'#B08D57' },
+  { id:'witch',    name:'Scarlet Witch',   photo:'witch.png',    tag:'Crowd control',         desc:'Specializes in de-escalating large or chaotic environments fast.', rate:680, stats:{Combat:70,Stealth:50,Reach:85}, icon:'hex', color:'#8E4B7A' },
+  { id:'spiderman',name:'Spider-Man',      photo:'spiderman.png',tag:'Urban rapid response',  desc:'Fastest specialist on the roster. Best for dense, unpredictable city work.', rate:220, stats:{Combat:55,Stealth:70,Reach:75}, icon:'web', color:'#C1443C' },
+];
+
+function icon(kind, color, size){
+  size = size || 60;
+  const icons = {
+    reactor:`<svg width="${size}" height="${size}" viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="none" stroke="${color}" stroke-width="3"/><circle cx="30" cy="30" r="11" fill="${color}" opacity="0.85"/><circle cx="30" cy="30" r="4" fill="#0B1220"/></svg>`,
+    star:`<svg width="${size}" height="${size}" viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="none" stroke="${color}" stroke-width="3"/><path d="M30 16 L34.4 26.6 L46 27.6 L37.2 35 L40 46.4 L30 40 L20 46.4 L22.8 35 L14 27.6 L25.6 26.6 Z" fill="${color}"/></svg>`,
+    bolt:`<svg width="${size}" height="${size}" viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="none" stroke="${color}" stroke-width="3"/><path d="M33 12 L18 34 H28 L25 48 L44 24 H32 Z" fill="${color}"/></svg>`,
+    hourglass:`<svg width="${size}" height="${size}" viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="none" stroke="${color}" stroke-width="3"/><path d="M20 16 H40 L26 30 L40 44 H20 L34 30 Z" fill="${color}"/></svg>`,
+    target:`<svg width="${size}" height="${size}" viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="none" stroke="${color}" stroke-width="3"/><circle cx="30" cy="30" r="13" fill="none" stroke="${color}" stroke-width="3"/><circle cx="30" cy="30" r="4" fill="${color}"/></svg>`,
+    fist:`<svg width="${size}" height="${size}" viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="none" stroke="${color}" stroke-width="3"/><rect x="18" y="24" width="24" height="20" rx="6" fill="${color}"/><rect x="21" y="16" width="18" height="14" rx="5" fill="${color}"/></svg>`,
+    claw:`<svg width="${size}" height="${size}" viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="none" stroke="${color}" stroke-width="3"/><path d="M20 16 L24 44 M30 14 L31 46 M40 16 L36 44" stroke="${color}" stroke-width="4" stroke-linecap="round"/></svg>`,
+    spiral:`<svg width="${size}" height="${size}" viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="none" stroke="${color}" stroke-width="3"/><path d="M30 30 m0 -14 a14 14 0 1 1 -9.9 4.1 a9 9 0 1 1 6.36 2.64 a5 5 0 1 1 -3.54 -1.46" fill="none" stroke="${color}" stroke-width="3"/></svg>`,
+    hex:`<svg width="${size}" height="${size}" viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="none" stroke="${color}" stroke-width="3"/><path d="M30 14 L43 22 V38 L30 46 L17 38 V22 Z" fill="none" stroke="${color}" stroke-width="3.5"/></svg>`,
+    web:`<svg width="${size}" height="${size}" viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="none" stroke="${color}" stroke-width="3"/><path d="M30 10 V50 M12 20 L48 40 M12 40 L48 20" stroke="${color}" stroke-width="2"/><path d="M30 30 m-8 0 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0" fill="none" stroke="${color}" stroke-width="2"/></svg>`,
+  };
+  return icons[kind] || icons.star;
+}
+
+let selected = {};
+
+function renderGrid(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = ROSTER.map(a => `
+    <div class="card-frame">
+      <article class="card ${selected[a.id] ? 'selected' : ''}" id="card-${a.id}">
+        <div class="card-art" style="background:radial-gradient(circle, ${a.color}22, #121C30 70%)">
+          <img src="${a.photo}" alt="${a.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="card-art-fallback" style="display:none;">
+            ${icon(a.icon, a.color)}
+            <span class="file-hint">${a.photo}</span>
+          </div>
+          <span class="card-rate">$${a.rate}/hr</span>
+        </div>
+        <div class="card-body">
+          <span class="card-tag">${a.tag}</span>
+          <h3 class="card-name">${a.name}</h3>
+          <p class="card-desc">${a.desc}</p>
+          <div class="stat-bars">
+            ${Object.entries(a.stats).map(([label,val]) => `
+              <div class="stat-bar-row">
+                <span class="stat-bar-label">${label}</span>
+                <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${val}%; background:${a.color}"></div></div>
+              </div>`).join('')}
+          </div>
+          <button class="add-detail-btn ${selected[a.id] ? 'active' : ''}" onclick="toggleSelect('${a.id}')">
+            ${selected[a.id] ? 'Added to detail' : 'Add to detail'}
+          </button>
+        </div>
+      </article>
+    </div>
+  `).join('');
+  attachTilt();
+}
+
+function attachTilt(){
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `rotateY(${x * 12}deg) rotateX(${-y * 12}deg) translateY(-4px)`;
+      card.style.boxShadow = `${-x * 24}px ${16 - y*10}px 34px rgba(0,0,0,0.4)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'rotateY(0) rotateX(0) translateY(0)';
+      card.style.boxShadow = 'none';
+    });
+  });
+}
+
+function toggleSelect(id){
+  if(selected[id]) delete selected[id];
+  else selected[id] = true;
+  renderGrid();
+  updateSummary();
+  updateDrawer();
+}
+
+function selectedList(){
+  return ROSTER.filter(a => selected[a.id]);
+}
+
+function updateSummary(){
+  const list = selectedList();
+  const bar = document.getElementById('summaryBar');
+  document.getElementById('summaryCount').textContent = list.length;
+  document.getElementById('summaryRate').textContent = '$' + list.reduce((s,a)=>s+a.rate,0);
+  if(list.length > 0) bar.classList.add('show'); else bar.classList.remove('show');
+}
+
+function updateDrawer(){
+  const list = selectedList();
+  const itemsEl = document.getElementById('drawerItems');
+  const footEl = document.getElementById('drawerFoot');
+
+  if(list.length === 0){
+    itemsEl.innerHTML = `<div class="drawer-empty">No specialists selected yet.<br>Add someone from the roster.</div>`;
+    footEl.innerHTML = '';
+    return;
+  }
+
+  itemsEl.innerHTML = list.map(a => `
+    <div class="detail-row">
+      <div class="detail-thumb">
+        <img src="${a.photo}" alt="${a.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback-mini" style="display:none;">${icon(a.icon, a.color, 28)}</div>
+      </div>
+      <div class="detail-row-body">
+        <h4>${a.name}</h4>
+        <span>$${a.rate}/hr</span>
+      </div>
+      <button class="remove" onclick="toggleSelect('${a.id}')">Remove</button>
+    </div>
+  `).join('');
+
+  const total = list.reduce((s,a)=>s+a.rate,0);
+  footEl.innerHTML = `
+    <div class="form-field">
+      <label for="loc">Location</label>
+      <input id="loc" type="text" placeholder="City, venue, or address">
+    </div>
+    <div class="form-field">
+      <label for="date">Date</label>
+      <input id="date" type="date">
+    </div>
+    <div class="form-field">
+      <label for="dur">Duration</label>
+      <select id="dur">
+        <option value="4">4 hours</option>
+        <option value="8" selected>8 hours</option>
+        <option value="24">Full day (24 hours)</option>
+      </select>
+    </div>
+    <div class="subtotal-row" style="margin-top:18px;">
+      <span>Est. total</span>
+      <strong id="estTotal">$${(total*8).toLocaleString()}</strong>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="requestBooking()">Request Booking</button>
+    <p class="drawer-note">Fictional demo — no real booking is made or charged.</p>
+  `;
+
+  document.getElementById('dur').addEventListener('change', (e) => {
+    document.getElementById('estTotal').textContent = '$' + (total * parseInt(e.target.value)).toLocaleString();
+  });
+}
+
+function requestBooking(){
+  const caseNo = 'VD-' + Math.floor(10000 + Math.random()*89999);
+  document.getElementById('drawerItems').style.display = 'none';
+  document.getElementById('drawerFoot').innerHTML = `
+    <div class="success-panel">
+      <div class="check"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F1EDE4" stroke-width="3"><polyline points="4 12 9 17 20 6"/></svg></div>
+      <h3>Case ${caseNo} logged</h3>
+      <p>This is a fictional demo, so no real detail is dispatched and nothing is charged.</p>
+      <button class="btn btn-ghost" onclick="resetDetail()">Start over</button>
+    </div>`;
+}
+
+function resetDetail(){
+  selected = {};
+  document.getElementById('drawerItems').style.display = 'block';
+  renderGrid();
+  updateSummary();
+  updateDrawer();
+  closeDrawer();
+}
+
+function openDrawer(){
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+}
+function closeDrawer(){
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+document.getElementById('overlay').addEventListener('click', closeDrawer);
+document.getElementById('reviewLink').addEventListener('click', (e) => { e.preventDefault(); openDrawer(); });
+
+renderGrid();
+updateSummary();
+updateDrawer();
+
+(function initHero3D(){
+  const canvas = document.getElementById('heroCanvas');
+  if(!canvas || typeof THREE === 'undefined') return;
+
+  const wrap = canvas.parentElement;
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+  camera.position.set(0, 0, 6);
+
+  function resize(){
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const light1 = new THREE.PointLight(0xE0A458, 2.2, 20);
+  light1.position.set(4, 3, 5);
+  scene.add(light1);
+  const light2 = new THREE.PointLight(0x3D5A80, 1.6, 20);
+  light2.position.set(-4, -2, 3);
+  scene.add(light2);
+  scene.add(new THREE.AmbientLight(0x0B1220, 0.6));
+
+  const geo = new THREE.IcosahedronGeometry(1.7, 1);
+  const mat = new THREE.MeshStandardMaterial({ color: 0x121C30, metalness: 0.75, roughness: 0.25, flatShading: true });
+  const core = new THREE.Mesh(geo, mat);
+  scene.add(core);
+
+  const wireGeo = new THREE.IcosahedronGeometry(1.75, 1);
+  const wireMat = new THREE.MeshBasicMaterial({ color: 0xE0A458, wireframe: true, transparent: true, opacity: 0.5 });
+  const wire = new THREE.Mesh(wireGeo, wireMat);
+  scene.add(wire);
+
+  let mouseX = 0, mouseY = 0;
+  wrap.addEventListener('mousemove', (e) => {
+    const r = wrap.getBoundingClientRect();
+    mouseX = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    mouseY = ((e.clientY - r.top) / r.height - 0.5) * 2;
+  });
+
+  function animate(){
+    requestAnimationFrame(animate);
+    core.rotation.y += 0.004;
+    core.rotation.x += 0.0015;
+    wire.rotation.y += 0.004;
+    wire.rotation.x += 0.0015;
+    camera.position.x += (mouseX * 1.2 - camera.position.x) * 0.04;
+    camera.position.y += (-mouseY * 1.2 - camera.position.y) * 0.04;
+    camera.lookAt(0,0,0);
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>
